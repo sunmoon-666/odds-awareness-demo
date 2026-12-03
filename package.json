@@ -1,0 +1,13 @@
+{
+  "name": "odds-awareness-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "反赌博教育用炸金花概率偏置演示服务",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
+
