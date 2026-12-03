@@ -10,6 +10,7 @@ const ranks = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2']
 const deck = ranks.flatMap((rank, i) => suits.map((suit, si) => ({ rank, suit, value: i + 3, id: `${i + 3}-${si}` }))).concat([
   { rank: '小王', suit: '', value: 16, id: '16-0' }, { rank: '大王', suit: '', value: 17, id: '17-0' }
 ]);
+const pokerDeck = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'].flatMap((rank, i) => suits.map((suit, si) => ({ rank, suit, value: i + 2, id: `p${i + 2}-${si}` })));
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 
 function shuffle() {
@@ -46,9 +47,19 @@ function sendJson(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
+function forcedTripleDemo() {
+  const human = [0, 1, 2].map(i => pokerDeck.find(c => c.rank === '2' && suits.indexOf(c.suit) === i));
+  const computerA = [0, 1, 2].map(i => pokerDeck.find(c => c.rank === 'A' && suits.indexOf(c.suit) === i));
+  const used = new Set([...human, ...computerA].map(c => c.id));
+  const rest = pokerDeck.filter(c => !used.has(c.id));
+  for (let i = rest.length - 1; i > 0; i--) { const j = randomInt(i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  return { hands: [human, computerA, rest.slice(0, 3)], forcedDemo: true, winner: 1 };
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (req.method === 'GET' && url.pathname === '/api/health') return sendJson(res, 200, { ok: true, service: '斗地主教育演示发牌服务' });
+  if (req.method === 'POST' && url.pathname === '/api/zhajinhua/deal') return sendJson(res, 200, forcedTripleDemo());
   if (req.method === 'POST' && url.pathname === '/api/deal') {
     let body = '';
     req.on('data', chunk => { body += chunk; if (body.length > 4096) req.destroy(); });
