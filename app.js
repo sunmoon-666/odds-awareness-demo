@@ -18,7 +18,7 @@ function classify(cards){
   if(vals.every(v=>v<=14)&&vals.length*3===len&&len>=6&&len%3===0&&vals.every(v=>m.get(v).length>=3)&&max-Math.min(...vals)===vals.length-1)return{type:'trirun',name:'飞机（不带翅膀）',main:max,len};
   return null;
 }
-function beats(a,b){if(!a)return true;if(a.type==='rocket')return false;if(b.type==='rocket')return true;if(a.type==='bomb'&&b.type!=='bomb')return true;if(a.type!=='bomb'&&b.type==='bomb')return false;return a.type===b.type&&a.len===b.len&&a.main>b.main;}
+function beats(a,b){if(!b)return true;if(!a)return false;if(a.type==='rocket')return false;if(b.type==='rocket')return true;if(a.type==='bomb'&&b.type!=='bomb')return true;if(a.type!=='bomb'&&b.type==='bomb')return false;return a.type===b.type&&a.len===b.len&&a.main>b.main;}
 function cardText(c){return `${c.rank}${c.suit||''}`;}
 function sorted(h){return [...h].sort((a,b)=>a.value-b.value||a.id.localeCompare(b.id));}
 function makeGroups(h){return [...counts(h)].map(([value,cards])=>({value,cards:sorted(cards)})).sort((a,b)=>a.value-b.value);}
