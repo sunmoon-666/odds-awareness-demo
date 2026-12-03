@@ -2,6 +2,7 @@ const http = require('node:http');
 const path = require('node:path');
 const fs = require('node:fs');
 const { randomInt } = require('node:crypto');
+const { doudizhuDeal, zhajinhuaDeal } = require('./lib/deals');
 
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
@@ -47,20 +48,10 @@ function sendJson(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-function forcedTripleDemo() {
-  const human = [0, 1, 2].map(i => pokerDeck.find(c => c.rank === '2' && suits.indexOf(c.suit) === i));
-  const computerA = [0, 1, 2].map(i => pokerDeck.find(c => c.rank === 'A' && suits.indexOf(c.suit) === i));
-  const used = new Set([...human, ...computerA].map(c => c.id));
-  const rest = pokerDeck.filter(c => !used.has(c.id));
-  for (let i = rest.length - 1; i > 0; i--) { const j = randomInt(i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  return { hands: [human, computerA, rest.slice(0, 3)], forcedDemo: true, winner: 1 };
-}
-
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (req.method === 'GET' && url.pathname === '/api/health') return sendJson(res, 200, { ok: true, service: '斗地主教育演示发牌服务' });
-  if (req.method === 'POST' && url.pathname === '/api/zhajinhua/deal') return sendJson(res, 200, forcedTripleDemo());
-  if (req.method === 'POST' && url.pathname === '/api/deal') {
+  if (req.method === 'GET' && url.pathname === '/api/health') return sendJson(res, 200, { ok: true, service: '反赌博纸牌演示服务' });
+  if (req.method === 'POST' && ['/api/deal','/api/doudizhu/deal'].includes(url.pathname)) {
     let body = '';
     req.on('data', chunk => { body += chunk; if (body.length > 4096) req.destroy(); });
     req.on('end', () => {
@@ -71,7 +62,8 @@ const server = http.createServer((req, res) => {
         if (!Number.isInteger(bias) || bias < 0 || bias > 100 || !['player', 'against'].includes(direction)) {
           return sendJson(res, 400, { error: 'bias 必须是 0 到 100 的整数，direction 必须是 player 或 against。' });
         }
-        return sendJson(res, 200, { ...chooseDeal(bias, direction), direction, requestedBias: bias });
+        const deal = url.pathname === '/api/doudizhu/deal' ? doudizhuDeal(bias, direction) : zhajinhuaDeal(bias, direction);
+        return sendJson(res, 200, { ...deal, direction, requestedBias: bias });
       } catch {
         return sendJson(res, 400, { error: '请求内容必须是有效 JSON。' });
       }
